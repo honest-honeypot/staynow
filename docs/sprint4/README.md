@@ -3,18 +3,17 @@
 
 ## 1. Загальна інформація
 
-**Проєкт:** Honest Honeypot — П4 «СтейНау»  
-**Продукт:** система онлайн-бронювання для малих готелів і гостьових будинків.  
-**Тема спринту:** автоматизація тестування бізнес-логіки та вебінтерфейсу.  
-**Дата результатів:** 01.12.2026.
+**Команда:** Honest Honeypot  
+**Проєкт:** П4 «СтейНау»  
+**Тема спринту:** автоматизація тестування бізнес-логіки та вебінтерфейсу  
+**Дата звітних запусків:** 01.12.2026  
+**Керівник тестування:** Журавський Владислав
 
-**Мета:** розробити автоматизовані тести бізнес-логіки модуля StayNow за допомогою JUnit 5, реалізувати UI-сценарії за допомогою Selenium та зафіксувати знайдені дефекти в GitHub Issues.
+**Мета спринту:** реалізувати автоматизовані тести бізнес-логіки StayNow за допомогою JUnit 5, перевірити вебінтерфейс за допомогою Selenium WebDriver і Selenium IDE, задокументувати результати та зареєструвати дефекти в GitHub Issues.
 
-Тестування проводилося на Java-модулі `qa-staynow` і демонстраційному вебзастосунку [automationintesting.online](https://automationintesting.online).
+## 2. Команда та розподіл ролей
 
-## 2. Команда та ролі
-
-| Учасник | Роль у Спринті 4 |
+| Учасник | Роль |
 |---|---|
 | Журавський Владислав | Керівник тестування |
 | Вориняк Василь | Тест-аналітик |
@@ -22,104 +21,244 @@
 | Оліневич Богдан | Скрам-майстер / рецензент |
 | Валюх Артем | Аудитор-опонент |
 
-Керівник тестування координує виконання завдань, перевіряє результати автоматизації та підсумкову документацію.
+Основні напрями командної роботи:
 
-## 3. Технології та інструменти
+- Планування та координація тестування.
+- Аналіз бізнес-вимог і побудова матриці покриття.
+- Розроблення JUnit-тестів.
+- Реалізація Selenium IDE та Selenium WebDriver-сценаріїв.
+- Рецензування тестового коду.
+- Перевірка відтворюваності запуску.
+- Реєстрація дефектів.
+- Аналіз результатів Maven Surefire.
 
-| Інструмент | Призначення |
+## 3. Інструменти та середовище
+
+| Компонент | Використання |
 |---|---|
-| Java 17 | Цільова версія компіляції модуля |
-| Maven | Збирання та запуск тестів |
-| JUnit 5 | Модульне тестування бізнес-логіки |
-| Selenium WebDriver | Автоматизація вебінтерфейсу |
-| Selenium IDE | Запис та експорт UI-сценаріїв |
-| Maven Surefire | Виконання тестів і формування звітів |
-| GitHub Issues | Реєстрація та супровід дефектів |
-| GitHub Codespaces | Середовище запуску тестів |
+| Java | Компіляція з `release 17` |
+| Maven | Збирання проєкту |
+| JUnit 5.10.2 | Модульні тести |
+| Selenium WebDriver 4.21.0 | Автоматизовані UI-тести |
+| Selenium IDE | Запис і зберігання UI-сценаріїв |
+| Maven Surefire 3.2.5 | Виконання та звітність |
+| GitHub Codespaces | Середовище запуску |
+| GitHub Issues | Облік дефектів |
+| Chrome 158.0.8127.88 | Браузер для UI-тестів |
+| ChromeDriver 158.0.8127.88 | Драйвер браузера |
 
-## 4. Обсяг автоматизованого тестування
+Під час перевіреного запуску Maven використовував Java 25 з компіляцією проєкту під Java 17.
 
-### 4.1. Бізнес-логіка
+## 4. Структура автоматизованого тестування
 
-Для модульного тестування використовуються класи:
+### 4.1. Java-модуль
 
-- `BookingValidatorTest.java` — перевірка правильності параметрів бронювання.
-- `PriceCalculatorTest.java` — розрахунок вартості проживання.
-- `AvailabilityTest.java` — перевірка доступності номерів і правил скасування.
-- `BoundaryValuesTest.java` — перевірки граничних значень.
-- `ExampleTest.java` — допоміжні тести.
+Основний каталог:
 
-У тестуванні розглядаються правила BL-10, BL-20, BL-30, BL-40, BL-50, BL-60 і BL-70.
+`qa-staynow/`
 
-Матриця відповідності вимог і тестів:
-[coverage-matrix.md](../../qa-staynow/docs/coverage-matrix.md).
+Вихідний код бізнес-логіки:
 
-### 4.2. Вебінтерфейс
+```text
+qa-staynow/src/main/java/ua/kpi/tzyapz/staynow/
+├── Availability.java
+├── BookingError.java
+├── BookingValidator.java
+└── PriceCalculator.java
+```
 
-Реалізовані UI-тести:
+### 4.2. JUnit-тести
 
-| Клас | Кількість сценаріїв |
-|---|---:|
-| `AdminAuthUiTest` | 4 |
-| `HomeAndContactUiTest` | 7 |
-| **Разом** | **11** |
+```text
+qa-staynow/src/test/java/ua/kpi/tzyapz/staynow/
+├── AvailabilityTest.java
+├── BookingValidatorTest.java
+├── BoundaryValuesTest.java
+├── ExampleTest.java
+└── PriceCalculatorTest.java
+```
 
-Перевіряються авторизація адміністратора, завершення сесії, елементи головної сторінки, навігація, форми та переходи до бронювання.
+`BoundaryValuesTest.java` знаходиться безпосередньо в каталозі тестів Maven, тому автоматично виявляється і виконується Surefire.
 
-Детальний опис сценаріїв:
-[ui-scenarios.md](../../qa-staynow/docs/ui-scenarios.md).
+### 4.3. UI-тести
 
-Проєкт Selenium IDE:
-[staynow.side](../../qa-staynow/selenium-ide/staynow.side).
+```text
+qa-staynow/src/test/java/ua/kpi/tzyapz/staynow/ui/
+├── AdminAuthUiTest.java
+├── HomeAndContactUiTest.java
+└── WebDriverFactory.java
+```
 
-## 5. Запуск автоматизованих тестів
+Крім того, зберігається файл Selenium IDE:
 
-Усі команди виконуються з каталогу `qa-staynow`:
+`qa-staynow/selenium-ide/staynow.side`
+
+## 5. Покриття тестування
+
+Модульне тестування спрямоване на перевірку бізнес-вимог BL-10 — BL-70, зокрема:
+
+- Валідація дат заїзду та виїзду.
+- Перевірка дозволеної тривалості проживання.
+- Обчислення сезонної вартості.
+- Визначення вихідних ночей.
+- Застосування знижок і націнок.
+- Перевірка перетинів бронювань.
+- Розрахунок штрафів за скасування.
+- Перевірка граничних значень.
+
+Детальне зіставлення вимог із тестами наведено у [матриці покриття](../../qa-staynow/docs/coverage-matrix.md).
+
+Для UI-тестування перевіряються:
+
+- Відображення елементів сторінки авторизації адміністратора.
+- Успішна та неуспішна авторизація.
+- Завершення адміністративної сесії.
+- Навігація головною сторінкою.
+- Картки номерів.
+- Переходи до бронювання.
+- Форма зворотного зв'язку.
+- Перевірка мінімальних і некоректних значень полів.
+
+Деталі — у [документі UI-сценаріїв](../../qa-staynow/docs/ui-scenarios.md).
+
+## 6. Виконання JUnit-тестів
+
+Команда з кореня репозиторію:
 
 ```bash
 cd qa-staynow
-```
-
-### 5.1. Запуск модульних тестів
-
-```bash
 mvn clean test
 ```
 
-За замовчуванням UI-тести з тегом `ui` виключені налаштуваннями `pom.xml`.
+За замовчуванням тести з тегом `ui` виключені конфігурацією `pom.xml`.
 
-Під час останнього запуску Maven завершив роботу зі статусом `BUILD FAILURE` через п'ять падінь тестів бізнес-логіки.
+### Результати за класами
 
-### 5.2. Запуск Selenium WebDriver
+| Клас | Tests | Passed | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|---:|
+| `AvailabilityTest` | 18 | 16 | 2 | 0 | 0 |
+| `BookingValidatorTest` | 15 | 13 | 2 | 0 | 0 |
+| `BoundaryValuesTest` | 9 | 7 | 2 | 0 | 0 |
+| `ExampleTest` | 2 | 2 | 0 | 0 |
+| `PriceCalculatorTest` | 3 | 2 | 1 | 0 | 0 |
+| **Разом** | **47** | **40** | **7** | **0** | **0** |
+
+Підсумок Maven:
+
+```text
+Tests run: 47, Failures: 7, Errors: 0, Skipped: 0
+BUILD FAILURE
+```
+
+**Час завершення:** 01.12.2026, 09:46:39 UTC.
+
+Сім невдалих тестових виконань відповідають п'яти різним дефектам.
+
+Після перенесення `BoundaryValuesTest.java` було додано дев'ять виконань: сім успішних і два невдалих.
+
+## 7. Виконання Selenium WebDriver
+
+Команда:
 
 ```bash
 mvn test -Dgroups=ui -DexcludedGroups=none
 ```
 
-Команда запускає тести з тегом `ui` та скасовує встановлене в `pom.xml` виключення цієї групи.
+### Результати за класами
 
-Для запуску одного UI-тесту:
+| Клас | Tests | Passed | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|---:|
+| `AdminAuthUiTest` | 4 | 4 | 0 | 0 | 0 |
+| `HomeAndContactUiTest` | 7 | 7 | 0 | 0 | 0 |
+| **Разом** | **11** | **11** | **0** | **0** | **0** |
 
-```bash
-mvn test -Dtest=AdminAuthUiTest#validAdminLoginOpensAdminPanel -DexcludedGroups=none
-```
-
-### 5.3. Особливості GitHub Codespaces
-
-Selenium Manager автоматично отримав Chrome і ChromeDriver версії `158.0.8127.88`.
-
-Для запуску Chrome в контейнерному середовищі використовуються параметри:
+Підсумок Maven:
 
 ```text
---headless=new
---window-size=1280,900
---no-sandbox
---disable-dev-shm-usage
+Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
 ```
 
-У перевіреному середовищі Ubuntu були потрібні додаткові системні бібліотеки браузера.
+**Час завершення:** 01.12.2026, 09:10:24 UTC.
 
-Приклад команди встановлення:
+Усі 11 UI-тестів успішно пройшли.
+
+## 8. Загальна статистика
+
+| Набір | Усього | Passed | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|---:|
+| JUnit 5 | 47 | 40 | 7 | 0 | 0 |
+| Selenium WebDriver | 11 | 11 | 0 | 0 | 0 |
+| **Разом** | **58** | **51** | **7** | **0** | **0** |
+
+Зведена статистика є сумою двох окремих запусків Maven, а не результатом одного спільного запуску.
+
+## 9. Виявлені дефекти
+
+### 9.1. Падіння JUnit-тестів
+
+| Issue | Вимога | Тест | Опис |
+|---|---|---|---|
+| [#15](https://github.com/honest-honeypot/staynow/issues/15) | BL-30 | `PriceCalculatorTest.fridayShouldBeWeekendNight` | П'ятнична ніч не визначається як вихідна |
+| [#16](https://github.com/honest-honeypot/staynow/issues/16) | BL-70 | `AvailabilityTest.roomIsAvailableWhenPreviousCheckOutEqualsNewCheckIn` | Номер вважається недоступним у день зміни гостей |
+| [#17](https://github.com/honest-honeypot/staynow/issues/17) | BL-10 | `BookingValidatorTest.nightsBoundariesValidation` | Бронювання рівно на 30 ночей відхиляється |
+| [#18](https://github.com/honest-honeypot/staynow/issues/18) | BL-10 | `BookingValidatorTest.checkInInPastWithFutureCheckOutReturnsError` | Минула дата заїзду приймається |
+| [#19](https://github.com/honest-honeypot/staynow/issues/19) | BL-60 | `AvailabilityTest.cancellationFeeFreeAtSevenOrMoreDays` | За скасування рівно за 7 днів утримується штраф |
+
+### 9.2. Додаткові падіння BoundaryValuesTest
+
+Після перенесення `BoundaryValuesTest.java` до Maven-каталогу виявлено ще два падіння.
+
+**Перше падіння:**
+
+`BoundaryValuesTest.bookingDateBoundariesAreValidated`
+
+При `today=2026-06-10` та `checkIn=2026-06-09` валідатор не повернув очікувану помилку.
+
+Це додаткове підтвердження [Issue #18](https://github.com/honest-honeypot/staynow/issues/18).
+
+**Друге падіння:**
+
+`BoundaryValuesTest.cancellationFeeBoundariesAreValidated`
+
+За скасування рівно за 7 днів очікувався штраф `0.00`, фактично отримано `500.00`.
+
+Це додаткове підтвердження [Issue #19](https://github.com/honest-honeypot/staynow/issues/19).
+
+Отже, сім невдалих тестових виконань не означають сім різних дефектів.
+
+### 9.3. Додаткові Issues
+
+У репозиторії також зареєстровано:
+
+| Issue | Опис |
+|---|---|
+| [#20](https://github.com/honest-honeypot/staynow/issues/20) | BookingValidator дозволяє бронювання на минулі дати |
+| [#21](https://github.com/honest-honeypot/staynow/issues/21) | Некоректна націнка для шести ночей |
+| [#22](https://github.com/honest-honeypot/staynow/issues/22) | Некоректний розрахунок зі знижкою 10% для семи ночей |
+| [#23](https://github.com/honest-honeypot/staynow/issues/23) | Помилка штрафу за скасування рівно за 24 години |
+
+Ці Issues не додаються до семи падінь поточного запуску JUnit.
+
+## 10. Налаштування GitHub Codespaces
+
+Під час первинного запуску Selenium виникла помилка:
+
+```text
+SessionNotCreatedException:
+session not created: Chrome instance exited
+```
+
+Під час ручного запуску Chrome виявлено відсутню бібліотеку:
+
+```text
+libatk-1.0.so.0:
+cannot open shared object file
+```
+
+Після встановлення системних бібліотек браузер почав працювати.
+
+Приклад команди для Ubuntu з пакетами `t64`:
 
 ```bash
 sudo apt-get update
@@ -143,114 +282,46 @@ sudo apt-get install -y \
   libdrm2
 ```
 
-Назви системних пакетів можуть відрізнятися залежно від версії Ubuntu.
+У `WebDriverFactory.java` для Chrome використовуються:
 
-Після налаштування середовища усі 11 Selenium WebDriver-тестів успішно пройшли.
-
-Під час запуску виникали попередження щодо відсутності відповідної CDP-реалізації для Chrome 158. Вони не спричинили падіння тестів.
-
-## 6. Результати тестування
-
-Зафіксовано два окремі запуски автоматизованих тестів 01.12.2026.
-
-### 6.1. JUnit 5
-
-Команда:
-
-```bash
-mvn clean test
+```text
+--headless=new
+--window-size=1280,900
+--no-sandbox
+--disable-dev-shm-usage
 ```
 
-| Показник | Значення |
-|---|---:|
-| Усього виконано | 38 |
-| Пройдено | 33 |
-| Failures | 5 |
-| Errors | 0 |
-| Skipped | 0 |
+Під час запуску з Chrome 158 та Selenium 4.21.0 виводилися попередження щодо Chrome DevTools Protocol.
 
-**Результат Maven:** `BUILD FAILURE`.
+Попередження не перешкодили успішному проходженню 11 UI-тестів.
 
-Причина — п'ять невідповідностей очікуваної та фактичної поведінки бізнес-логіки.
-
-### 6.2. Selenium WebDriver
-
-Команда:
-
-```bash
-mvn test -Dgroups=ui -DexcludedGroups=none
-```
-
-| Показник | Значення |
-|---|---:|
-| Усього виконано | 11 |
-| Пройдено | 11 |
-| Failures | 0 |
-| Errors | 0 |
-| Skipped | 0 |
-
-**Результат Maven:** `BUILD SUCCESS`.
-
-### 6.3. Зведена статистика
-
-| Набір тестів | Усього | PASS | FAIL | ERROR |
-|---|---:|---:|---:|---:|
-| JUnit 5 | 38 | 33 | 5 | 0 |
-| Selenium WebDriver | 11 | 11 | 0 | 0 |
-| **Разом** | **49** | **44** | **5** | **0** |
-
-Зведена таблиця об'єднує результати двох окремих запусків Maven.
-
-Звіт Surefire:
-[surefire-summary.md](../../qa-staynow/docs/surefire-summary.md).
-
-## 7. Зареєстровані дефекти
-
-П'ять падінь JUnit-тестів зіставлено з такими GitHub Issues:
-
-| Issue | Вимога | Опис |
-|---|---|---|
-| [#15](https://github.com/honest-honeypot/staynow/issues/15) | BL-30 | Неправильно визначається вихідна ніч |
-| [#16](https://github.com/honest-honeypot/staynow/issues/16) | BL-70 | Номер недоступний, якщо попередній гість виїжджає в день нового заїзду |
-| [#17](https://github.com/honest-honeypot/staynow/issues/17) | BL-10 | Бронювання рівно на 30 ночей відхиляється |
-| [#18](https://github.com/honest-honeypot/staynow/issues/18) | BL-10 | Приймається дата заїзду в минулому |
-| [#19](https://github.com/honest-honeypot/staynow/issues/19) | BL-60 | При скасуванні рівно за 7 днів утримується штраф |
-
-Також у GitHub Issues зареєстровано додаткові дефекти:
-
-- [#20](https://github.com/honest-honeypot/staynow/issues/20) — бронювання на минулі дати.
-- [#21](https://github.com/honest-honeypot/staynow/issues/21) — некоректна націнка для шести ночей.
-- [#22](https://github.com/honest-honeypot/staynow/issues/22) — некоректна вартість зі знижкою 10% для семи ночей.
-- [#23](https://github.com/honest-honeypot/staynow/issues/23) — штраф за скасування рівно за 24 години.
-
-Ці додаткові Issues не означають чотири додаткові падіння у наведеному запуску JUnit.
-
-## 8. Артефакти Спринту 4
+## 11. Артефакти спринту
 
 | Артефакт | Посилання |
 |---|---|
 | План тестування | [test-plan.md](test-plan.md) |
 | Протокол рецензування | [review.md](review.md) |
 | Ретроспектива | [retro.md](retro.md) |
-| Додатковий файл граничних тестів | [BoundaryValuesTest.java](BoundaryValuesTest.java) |
 | Матриця покриття | [coverage-matrix.md](../../qa-staynow/docs/coverage-matrix.md) |
-| Звіт Maven Surefire | [surefire-summary.md](../../qa-staynow/docs/surefire-summary.md) |
+| Підсумок Maven Surefire | [surefire-summary.md](../../qa-staynow/docs/surefire-summary.md) |
 | UI-сценарії | [ui-scenarios.md](../../qa-staynow/docs/ui-scenarios.md) |
-| Maven-модуль | [qa-staynow](../../qa-staynow/) |
-| GitHub Issues | [список дефектів](https://github.com/honest-honeypot/staynow/issues) |
+| Selenium IDE | [staynow.side](../../qa-staynow/selenium-ide/staynow.side) |
+| Код модульних тестів | [JUnit-каталог](../../qa-staynow/src/test/java/ua/kpi/tzyapz/staynow/) |
+| Selenium WebDriver-тести | [UI-каталог](../../qa-staynow/src/test/java/ua/kpi/tzyapz/staynow/ui/) |
+| GitHub Issues | [Список дефектів](https://github.com/honest-honeypot/staynow/issues) |
 
-## 9. Висновки
+## 12. Висновки
 
-У Спринті 4 реалізовано автоматизоване тестування бізнес-логіки StayNow та вебінтерфейсу демонстраційного застосунку.
+У Спринті 4 команда реалізувала автоматизоване тестування бізнес-логіки StayNow та вебінтерфейсу демонстраційного застосунку.
 
-За результатами запусків:
+За результатами JUnit-тестування виконано 47 тестових випадків: 40 пройшли, 7 завершилися падіннями.
 
-- виконано 38 JUnit-тестів;
-- виявлено 5 падінь, пов'язаних із невідповідностями бізнес-логіки;
-- успішно виконано 11 Selenium WebDriver-тестів;
-- налаштовано запуск браузера Chrome у GitHub Codespaces;
-- результати пов'язано з GitHub Issues та документацією тестування.
+Сім падінь відповідають п'яти різним дефектам, зареєстрованим у GitHub Issues #15–#19.
 
-Наявність зареєстрованих дефектів означає, що бізнес-логіка потребує виправлень і повторного тестування.
+За результатами Selenium WebDriver-тестування успішно пройшли всі 11 UI-тестів.
 
-Автоматизація UI працює у перевіреному середовищі. Для відтворюваності результатів необхідно зберігати документацію середовища та команд запуску.
+Перенесення `BoundaryValuesTest.java` до каталогу тестів Maven дозволило включити дев'ять додаткових виконань у звіт Surefire.
+
+Для відтворюваності результатів задокументовано команди запуску, особливості GitHub Codespaces і залежності Chrome.
+
+Наступні завдання: виправлення дефектів бізнес-логіки, повторне тестування та завершення аудиту тестової документації.
