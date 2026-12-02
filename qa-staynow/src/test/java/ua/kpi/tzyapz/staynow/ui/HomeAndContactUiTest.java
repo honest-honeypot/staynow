@@ -52,7 +52,7 @@ class HomeAndContactUiTest {
     }
 
     @Test
-    @DisplayName("TC-001 (F-10): навігація «Rooms» веде до секції «Our Rooms»")
+    @DisplayName("TC-002 (GUI-10): посилання «Rooms» у шапці веде до секції «Our Rooms»")
     void roomsNavigationShowsOurRoomsSection() {
         WebElement roomsLink = wait.until(
                 ExpectedConditions.elementToBeClickable(By.cssSelector("a.nav-link[href*='#rooms']")));
@@ -67,7 +67,7 @@ class HomeAndContactUiTest {
     }
 
     @Test
-    @DisplayName("TC-002 (F-10): посилання «Admin» у шапці відкриває сторінку входу /admin")
+    @DisplayName("TC-002 (GUI-10): посилання «Admin» у шапці відкриває сторінку входу /admin")
     void adminLinkOpensLoginPage() {
         WebElement adminLink = wait.until(
                 ExpectedConditions.elementToBeClickable(By.cssSelector("a.nav-link[href='/admin']")));
@@ -84,7 +84,7 @@ class HomeAndContactUiTest {
     }
 
     @Test
-    @DisplayName("TC-003 (F-20): картки номерів у «Our Rooms» містять типи та кнопки «Book now»")
+    @DisplayName("TC-004 (F-20): картки номерів у «Our Rooms» містять типи та кнопки «Book now»")
     void roomCardsDisplayTypesAndBookNowLinks() {
         wait.until(ExpectedConditions.numberOfElementsToBeMoreThan(
                 By.cssSelector("a[href*='/reservation/']"), 0));
@@ -119,7 +119,7 @@ class HomeAndContactUiTest {
     }
 
     @Test
-    @DisplayName("TC-042 (GUI-85): контактна форма містить 5 обов'язкових полів і кнопку «Submit»")
+    @DisplayName("TC-018 (F-70, GUI-85): контактна форма містить 5 обов'язкових полів і кнопку «Submit»")
     void contactFormContainsAllRequiredFieldsAndSubmit() {
         WebElement name = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("name")));
         WebElement email = driver.findElement(By.id("email"));
@@ -139,7 +139,7 @@ class HomeAndContactUiTest {
     }
 
     @Test
-    @DisplayName("TC-017 (F-70): контактна форма відхиляє тему із 4 символів і показує помилку")
+    @DisplayName("TC-020 (F-70): контактна форма відхиляє тему із 4 символів і показує помилку")
     void contactFormRejectsFourCharSubject() {
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("name"))).sendKeys("Test Guest");
         driver.findElement(By.id("email")).sendKeys("qa.staynow.s3@example.com");
@@ -160,7 +160,7 @@ class HomeAndContactUiTest {
     }
 
     @Test
-    @DisplayName("TC-015 / TC-043 (F-70, GUI-85): мінімальні валідні дані (5/20 символів) показують подяку")
+    @DisplayName("TC-021 / TC-025 (F-70, GUI-85): мінімальні валідні дані (5/20 символів) показують подяку")
     void contactFormAcceptsMinimalValidInputAndShowsThanks() {
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("name"))).sendKeys("Test Guest");
         driver.findElement(By.id("email")).sendKeys("qa.staynow.s3@example.com");

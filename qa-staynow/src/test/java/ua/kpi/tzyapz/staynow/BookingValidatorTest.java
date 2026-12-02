@@ -52,6 +52,7 @@ class BookingValidatorTest {
                 "Має повертатися CHECK_OUT_NOT_AFTER_CHECK_IN, отримано: " + errors);
     }
 
+    // Падає на модулі v1: дефект BUG-03 (Issue #17) — межа 30 ночей відхиляється як NIGHTS_OUT_OF_RANGE
     @ParameterizedTest(name = "BL-10: кількість ночей={0}, допустимо={1}")
     @CsvSource({
             "1, true",
@@ -74,6 +75,7 @@ class BookingValidatorTest {
                 "Для " + nights + " ночей очікувалося valid=" + expectedValid + ", помилки: " + errors);
     }
 
+    // Падає на модулі v1: дефект BUG-04 (Issue #18) — минула дата заїзду приймається, якщо виїзд у майбутньому
     @Test
     @DisplayName("BL-10: дата заїзду раніше today повертає CHECK_IN_IN_PAST навіть якщо виїзд у майбутньому")
     void checkInInPastWithFutureCheckOutReturnsError() {

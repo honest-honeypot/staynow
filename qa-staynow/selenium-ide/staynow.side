@@ -5,7 +5,7 @@
   "url": "https://automationintesting.online",
   "tests": [{
     "id": "0030c52e-ece3-4931-9fa7-05874182901d",
-    "name": "TC-002_AdminLoginPage",
+    "name": "TC-036_AdminLoginPage",
     "commands": [{
       "id": "45d6e0a0-4f9a-4553-91d3-f5f4a8826cef",
       "comment": "",
@@ -58,7 +58,7 @@
     }]
   }, {
     "id": "08cb94ad-4a07-40a6-b5da-afe7f149563c",
-    "name": "TC-042_ContactEmptySubmit",
+    "name": "TC-019_ContactEmptySubmit",
     "commands": [{
       "id": "ab5c07a0-a81c-44e9-9a33-118716c3ee88",
       "comment": "",

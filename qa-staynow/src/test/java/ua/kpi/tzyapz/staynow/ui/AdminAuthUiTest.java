@@ -54,7 +54,7 @@ class AdminAuthUiTest {
     }
 
     @Test
-    @DisplayName("TC-038 (GUI-70): форма входу має заголовок, placeholder-и, маскування пароля та «Front Page»")
+    @DisplayName("TC-036 (GUI-70): форма входу має заголовок, placeholder-и, маскування пароля та «Front Page»")
     void adminLoginPageDisplaysExpectedFieldsAndAttributes() {
         WebElement heading = driver.findElement(By.tagName("h2"));
         WebElement username = driver.findElement(By.id("username"));
@@ -73,7 +73,7 @@ class AdminAuthUiTest {
     }
 
     @Test
-    @DisplayName("TC-024 (F-80): хибний пароль показує «Invalid credentials» і не надає доступу")
+    @DisplayName("TC-034 (GUI-70): хибний пароль показує «Invalid credentials» і не надає доступу")
     void invalidPasswordShowsErrorAndBlocksAccess() {
         submitCredentials("admin", "wrong-password-1");
 
@@ -89,7 +89,7 @@ class AdminAuthUiTest {
     }
 
     @Test
-    @DisplayName("TC-023 (F-80): успішний вхід з admin/password відкриває адмінпанель")
+    @DisplayName("TC-033 (F-80): успішний вхід з admin/password відкриває адмінпанель")
     void validAdminLoginOpensAdminPanel() {
         submitCredentials("admin", "password");
 
@@ -104,7 +104,7 @@ class AdminAuthUiTest {
     }
 
     @Test
-    @DisplayName("TC-025 (F-85): кнопка «Logout» завершує сеанс і вимагає повторного входу")
+    @DisplayName("TC-038 (F-85): після виходу сторінки адмінпанелі недоступні без повторного входу")
     void logoutEndsAdminSession() {
         submitCredentials("admin", "password");
         wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("doLogin")));
