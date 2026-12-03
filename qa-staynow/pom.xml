@@ -5,10 +5,10 @@
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>ua.kpi.tzyapz</groupId>
-  <artifactId>qa-starter</artifactId>
+  <artifactId>staynow-module</artifactId>
   <version>1.0.0</version>
   <packaging>jar</packaging>
-  <name>ТЗЯПЗ · стартовий проєкт автотестів (JUnit 5 + Selenium WebDriver)</name>
+  <name>Honest Honeypot · автотести П4 «СтейНау» (JUnit 5 + Selenium WebDriver)</name>
 
   <properties>
     <maven.compiler.release>17</maven.compiler.release>

@@ -104,7 +104,7 @@ class AdminAuthUiTest {
     }
 
     @Test
-    @DisplayName("TC-038 (F-85): після виходу сторінки адмінпанелі недоступні без повторного входу")
+    @DisplayName("TC-038 (F-85): після виходу /admin/rooms недоступний без повторного входу")
     void logoutEndsAdminSession() {
         submitCredentials("admin", "password");
         wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("doLogin")));
@@ -116,8 +116,13 @@ class AdminAuthUiTest {
         wait.until(d -> !d.getCurrentUrl().contains("/admin/rooms")
                 || !d.findElements(By.id("doLogin")).isEmpty());
 
-        driver.get(ADMIN_URL);
+        driver.get(ADMIN_URL + "/rooms");
         WebElement loginBtn = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("doLogin")));
-        assertTrue(loginBtn.isDisplayed(), "Після Logout адмінпанель не має бути доступною без повторного входу");
+        assertAll("Сторінка /admin/rooms після виходу (TC-038, крок 3)",
+                () -> assertTrue(loginBtn.isDisplayed(),
+                        "Замість переліку номерів має відкритися форма входу"),
+                () -> assertTrue(driver.findElements(By.id("roomName")).isEmpty(),
+                        "Форма керування номерами не має бути доступною без повторного входу")
+        );
     }
 }

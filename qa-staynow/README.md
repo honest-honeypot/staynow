@@ -1,166 +1,118 @@
-# Стартовий проєкт автотестів ТЗЯПЗ (JUnit 5 + Selenium WebDriver 4)
+# qa-staynow — автотести П4 «СтейНау» (JUnit 5 + Selenium WebDriver)
 
-Мінімальний Maven-проєкт для спринта 4 «Автоматизація» і спринта 5 «Регресія». Містить робочий
-`pom.xml`, клас-зразок `Calculator` з юніт-тестами JUnit 5 та один UI-тест Selenium WebDriver
-(smoke-перевірка головної сторінки demo-застосунку). Команда клонує його, додає модуль бізнес-логіки
-свого продукту й пише власні тести.
+Maven-проєкт команди **Honest Honeypot** зі спринта 4 «Автоматизація». Містить модуль бізнес-логіки
+продукту v1 (`src/main`), юніт-тести його правил BL-10 … BL-80, UI-тести demo-застосунку
+`https://automationintesting.online` і протоколи запуску.
+
+> Повний опис інкременту спринта — [`../docs/sprint4/README.md`](../docs/sprint4/README.md);
+> інструкція збірки і «що показуємо на демо» — у кореневому [`../README.md`](../README.md).
 
 ## 1. Вимоги до робочого місця
 
 | Що | Версія | Як перевірити |
 |---|---|---|
-| JDK (Temurin) | 17 | `java -version` → `openjdk version "17.…"` |
-| Apache Maven | 3.9 (працює і 3.8) | `mvn -v` → рядок `Java version: 17.…` |
-| IntelliJ IDEA Community Edition | актуальна | меню Help → About |
-| Google Chrome (або Firefox) | актуальна | драйвер браузера встановлювати НЕ потрібно — його завантажує Selenium Manager |
+| JDK | 17 або новіший (проєкт компілюється з `maven.compiler.release=17`) | `mvn -v` → рядок `Java version` |
+| Apache Maven | 3.8+ | `mvn -v` |
+| Google Chrome або Chromium | актуальна | драйвер завантажує Selenium Manager, окремий `chromedriver` не потрібен |
 | Git | будь-яка | `git --version` |
 
-Інтернет потрібен для першого збирання (Maven завантажує залежності у `~/.m2`) і для UI-тестів
+Інтернет потрібен для першого збирання (Maven завантажує залежності в `~/.m2`) і для UI-тестів
 (вони відкривають публічний demo-застосунок).
 
-## 2. Імпорт у IntelliJ IDEA
-
-1. `File → Open…` → виберіть папку з `pom.xml` (саме папку, не файл) → `Open as Project`.
-2. Дочекайтеся, поки IDEA проіндексує проєкт і завантажить залежності (індикатор унизу праворуч).
-3. `File → Project Structure → Project → SDK` має бути **17**. Якщо у списку немає JDK 17 —
-   `Add SDK → Download JDK… → Eclipse Temurin 17`.
-4. Відкрийте `src/test/java/ua/kpi/tzyapz/starter/CalculatorTest.java`, натисніть зелену стрілку
-   біля назви класу → тести мають пройти (7 зелених).
-
-## 3. Запуск тестів
+У контейнерному Linux-середовищі (GitHub Codespaces) Chrome не стартує без системних бібліотек:
 
 ```bash
-# юніт-тести (UI-тести з тегом "ui" за замовчуванням виключені)
-mvn test
+sudo apt-get update && sudo apt-get install -y \
+  libatk1.0-0t64 libatk-bridge2.0-0t64 libnss3 libnspr4 libdbus-1-3 libx11-xcb1 \
+  libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 \
+  libatspi2.0-0t64 libgtk-3-0t64 libcups2t64 libdrm2
+```
 
-# юніт- + UI-тести (потрібен встановлений Chrome; браузер запускається у headless-режимі)
-mvn test -DexcludedGroups=none
+## 2. Запуск
 
-# лише один клас або один метод
-mvn test -Dtest=CalculatorTest
-mvn test -Dtest=CalculatorTest#divideByZeroThrows
-mvn test -DexcludedGroups=none -Dtest=SmokeUiTest
-
-# чисте збирання «з нуля» (так робить рецензент і аудитор)
+```bash
+# юніт-тести бізнес-логіки (тег "ui" виключено в pom.xml)
 mvn clean test
+
+# UI-набір Selenium WebDriver (потрібен Chrome; запускається headless)
+mvn test -Dgroups=ui -DexcludedGroups=none
+
+# один клас або один метод
+mvn test -Dtest=PriceCalculatorTest
+mvn test -Dtest=AdminAuthUiTest#validAdminLoginOpensAdminPanel -DexcludedGroups=none
 ```
 
-Очікуваний результат для стартового проєкту:
+Очікуваний результат юніт-набору на модулі **v1**:
+
+```text
+Tests run: 66, Failures: 7, Errors: 0, Skipped: 0
+BUILD FAILURE
+```
+
+`BUILD FAILURE` — очікуваний: сім падінь відповідають п'яти зареєстрованим дефектам модуля
+(Issues [#16](https://github.com/honest-honeypot/staynow/issues/16),
+[#17](https://github.com/honest-honeypot/staynow/issues/17),
+[#18](https://github.com/honest-honeypot/staynow/issues/18),
+[#19](https://github.com/honest-honeypot/staynow/issues/19),
+[#24](https://github.com/honest-honeypot/staynow/issues/24)). UI-набір проходить повністю: 11 із 11.
+
+Звіти Surefire — у `target/surefire-reports/` (`*.txt` — підсумок за класом, `TEST-*.xml` — повний
+перелік із часом і текстом помилок). Протокол запуску — [`docs/surefire-summary.md`](docs/surefire-summary.md).
+
+## 3. Структура
 
 ```
-[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
-[INFO] BUILD SUCCESS
-```
-
-Звіти Surefire лежать у `target/surefire-reports/`: `*.txt` — короткий підсумок по класу,
-`TEST-*.xml` — повний перелік тестів із часом і текстом помилок. Саме ці файли (або їхній
-знімок у README/протоколі) є «протоколом запуску» інкременту спринта 4.
-
-## 4. Структура папок
-
-```
-starter/
-├── pom.xml                              # залежності: junit-jupiter 5.10, selenium-java 4.21; Surefire
-├── README.md
-├── .gitignore
+qa-staynow/
+├── pom.xml                      # JDK 17, JUnit 5.10.2, Selenium 4.21.0, Surefire 3.2.5
+├── docs/
+│   ├── coverage-matrix.md       # BL-вимога → правило і межі → тести → рецензент
+│   ├── ui-scenarios.md          # кейс спринта 3 → кроки, локатори, очікування, тест-метод
+│   └── surefire-summary.md      # протокол запуску: команди, статистика, перелік падінь
+├── selenium-ide/
+│   ├── staynow.side             # два записані сценарії: TC-036, TC-019
+│   └── export/                  # Java-чернетки експорту (довідково, поза src — не компілюються)
 └── src/
-    ├── main/java/ua/kpi/tzyapz/starter/
-    │   └── Calculator.java              # клас-зразок (сюди ж або поруч кладуть модуль продукту)
-    └── test/java/ua/kpi/tzyapz/starter/
-        ├── CalculatorTest.java          # зразок юніт-тестів: @Test, @BeforeEach, @ParameterizedTest, assertAll
+    ├── main/java/ua/kpi/tzyapz/staynow/   # модуль продукту v1: BookingValidator, PriceCalculator, Availability, BookingError
+    └── test/java/ua/kpi/tzyapz/staynow/
+        ├── BookingValidatorTest.java      # BL-10, BL-20
+        ├── PriceCalculatorTest.java       # BL-30, BL-40, BL-50
+        ├── AvailabilityTest.java          # BL-60, BL-70
+        ├── BoundaryValuesTest.java        # межі BL-10, BL-50, BL-60
+        ├── ExampleTest.java               # зразок із виданого модуля
         └── ui/
-            └── SmokeUiTest.java         # зразок UI-тесту: ChromeOptions headless, WebDriverWait, @Tag("ui")
+            ├── AdminAuthUiTest.java       # TC-033, TC-034, TC-036, TC-038
+            ├── HomeAndContactUiTest.java  # TC-002, TC-004, TC-012, TC-018, TC-020, TC-021/TC-025, TC-036
+            └── WebDriverFactory.java      # Chrome/Firefox, headless, параметри для Codespaces
 ```
 
-Правило: тести лежать у `src/test/java` у **тому самому пакеті**, що й клас, який вони перевіряють;
-UI-тести — у підпакеті `ui`. Ім'я тест-класу = ім'я класу + `Test`.
+## 4. Автори тестів
 
-## 5. Як підключити модуль свого продукту
+| Учасник | Роль у спринті 4 | Тести |
+|---|---|---|
+| Журавський Владислав | Керівник тестування | `PriceCalculatorTest`: високий сезон (BL-40), знижка за 7 ночей (BL-50) |
+| Вориняк Василь | Тест-аналітик | `BookingValidatorTest` (BL-10, BL-20) — 8 методів; у `PriceCalculatorTest` — межі сезонів, правило BL-30, округлення і винятки BL-50; у `AvailabilityTest` — `IllegalStateException` для `book` |
+| Оніщук Максим | Інженер з тестування | `AvailabilityTest` — політика скасування BL-60 (7 методів); усі 11 UI-тестів; Selenium IDE; інфраструктура Maven |
+| Оліневич Богдан | Скрам-майстер / рецензент | `AvailabilityTest` — доступність номера BL-70 (3 методи); code review всіх тест-класів |
+| Валюх Артем | Аудитор-опонент | `BoundaryValuesTest` — межі BL-10, BL-50, BL-60 (3 параметризовані методи); відтворення збірки «з нуля» |
 
-Модуль бізнес-логіки продукту лежить у пакеті `code/modules/<slug>/v1/` (наприклад
-`code/modules/shopline/v1/`) і є самостійним Maven-проєктом з таким самим `pom.xml`
-(`artifactId` = `<slug>-module`). Два рівноцінні варіанти:
+Нормативи для команди з п'яти осіб: ≥20 юніт-тестів (факт — 28 власних), ≥8 UI-сценаріїв (факт — 11),
+≥5 дефектів модуля (факт — 5), ≥3 юніт-тести на особу (факт — 3 … 7), 1–2 сценарії Selenium IDE (факт — 2).
 
-**Варіант А (рекомендований): модуль стає робочим проєктом команди.**
-1. Скопіюйте папку `code/modules/<slug>/v1/` у репозиторій команди (наприклад як `qa-<slug>/`).
-2. Створіть у ній `src/test/java/ua/kpi/tzyapz/<slug>/` для юніт-тестів
-   і `src/test/java/ua/kpi/tzyapz/<slug>/ui/` для WebDriver-тестів.
-3. Скопіюйте туди `SmokeUiTest.java` як заготовку UI-тесту (змініть пакет) та цей `README.md`
-   і `.gitignore`. У спринті 5 ви замініте `src/main/java` на версію v2 — тести лишаться на місці.
+## 5. Типові помилки запуску
 
-**Варіант Б: класи модуля додаються у стартовий проєкт.**
-1. Скопіюйте `code/modules/<slug>/v1/src/main/java/ua/kpi/tzyapz/<slug>/` у
-   `starter/src/main/java/ua/kpi/tzyapz/<slug>/`.
-2. Тести пишіть у `starter/src/test/java/ua/kpi/tzyapz/<slug>/`.
-3. За бажанням змініть `artifactId` і `name` у `pom.xml` на назву команди.
-
-В обох варіантах збірка перевіряється командою `mvn clean test` з кореня проєкту.
-
-## 6. Як вставити тест, експортований із Selenium IDE
-
-Selenium IDE (`Export → Java JUnit`) генерує клас у стилі JUnit 4, а у проєкті підключено JUnit 5.
-Після вставки файлу у `src/test/java/ua/kpi/tzyapz/<slug>/ui/` зробіть такі заміни:
-
-| Було (експорт IDE, JUnit 4) | Стало (JUnit 5) |
-|---|---|
-| `package com.example;` | `package ua.kpi.tzyapz.<slug>.ui;` |
-| `import org.junit.Test;` | `import org.junit.jupiter.api.Test;` |
-| `import org.junit.Before;` / `@Before` | `import org.junit.jupiter.api.BeforeEach;` / `@BeforeEach` |
-| `import org.junit.After;` / `@After` | `import org.junit.jupiter.api.AfterEach;` / `@AfterEach` |
-| `import static org.junit.Assert.*;` | `import static org.junit.jupiter.api.Assertions.*;` |
-| `assertThat(x, is("текст"))` (Hamcrest) | `assertEquals("текст", x)` |
-| `driver = new ChromeDriver();` | `driver = new ChromeDriver(options);` з `--headless=new` (див. `SmokeUiTest`) |
-| невикористані імпорти (`FirefoxDriver`, `RemoteWebDriver`, `Actions`, `Alert`, `Keys`…) | видалити |
-| — | додати `@Tag("ui")` над класом |
-
-Далі замініть «сліпі» `Thread.sleep` і команди `wait for …` на `WebDriverWait` +
-`ExpectedConditions`, а очікуваний результат — на явні `assert…`. Перевірте: `mvn test -DexcludedGroups=none -Dtest=<Клас>`.
-
-## 7. Типові помилки
-
-**`mvn` збирає старим JDK (помилки на кшталт `invalid target release: 17`, `release version 17 not supported`).**
-Перевірте, який JDK бачить Maven:
+**`invalid target release: 17`** — Maven бачить старіший JDK. Перевірте `mvn -v` і задайте `JAVA_HOME`:
 
 ```bash
-mvn -v
-# Java version: 1.8.0_… або 11.… → JAVA_HOME вказує не на 17
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)   # macOS
+export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64  # Linux
 ```
 
-macOS / Linux:
-```bash
-export JAVA_HOME=$(/usr/libexec/java_home -v 17)      # macOS
-export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64     # Linux (шлях може відрізнятися)
-mvn -v
-```
-Windows (PowerShell, поточне вікно):
-```powershell
-$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-17.0.11.9-hotspot"
-mvn -v
-```
-Щоб зміна була постійною, задайте змінну середовища `JAVA_HOME` у налаштуваннях системи
-(Windows) або у `~/.zshrc` / `~/.bashrc`.
+**`Tests run: 0`** — клас не в `src/test/java`, метод без `@Test` або ім'я класу не закінчується на `Test`.
 
-**`No tests were executed` або `Tests run: 0`.** Клас тесту не в `src/test/java`, метод не
-позначений `@Test`, або ім'я класу не закінчується на `Test`/`Tests` (Surefire включає лише
-`*Test`, `Test*`, `*Tests`, `*TestCase`).
+**UI-тести не запускаються** — тег `ui` виключено за замовчуванням, потрібен `-DexcludedGroups=none`.
 
-**UI-тест не запускається (`Skipped` або взагалі не в списку).** Тег `ui` виключено за
-замовчуванням — запускайте `mvn test -DexcludedGroups=none`.
+**`SessionNotCreatedException` / `Chrome instance exited`** — немає Chrome або системних бібліотек
+(розділ 1); кеш драйверів — `~/.cache/selenium`.
 
-**`SessionNotCreatedException` / `Unable to obtain driver`.** Selenium Manager не зміг
-завантажити драйвер: перевірте інтернет і чи встановлений Chrome; у корпоративній мережі із
-проксі — задайте `HTTPS_PROXY`. Кеш драйверів — `~/.cache/selenium`.
-
-**`NoSuchElementException` / `TimeoutException`.** Елемент ще не з'явився або локатор
-неправильний: перевірте локатор у DevTools (`Ctrl+F` у вкладці Elements приймає CSS та XPath)
-і додайте `WebDriverWait` перед пошуком.
-
-**Тест «іноді падає».** Сторінка перемальовується після дії (SPA): чекайте на стан, який справді
-перевіряєте (текст, кількість елементів, URL), а не на «щось з'явилося».
-
-**Кирилиця у виводі перетворилася на `????`.** У `pom.xml` уже задано `UTF-8`; для консолі
-Windows виконайте `chcp 65001` або запускайте тести з IDEA.
-
-**`BigDecimal` — `expected: <120> but was: <120.00>`.** `assertEquals` порівнює `BigDecimal`
-разом зі шкалою (кількістю знаків); задайте очікуване значення з тією ж шкалою
-(`new BigDecimal("120.00")`) або порівнюйте через `compareTo`.
+**`expected: <120> but was: <120.00>`** — `assertEquals` порівнює `BigDecimal` разом зі шкалою: задавайте
+очікуване значення з тією самою шкалою або порівнюйте через `compareTo`.

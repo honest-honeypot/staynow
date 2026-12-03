@@ -22,7 +22,7 @@ import org.openqa.selenium.Keys;
 import java.util.*;
 import java.net.MalformedURLException;
 import java.net.URL;
-public class TC042ContactEmptySubmitTest {
+public class TC019ContactEmptySubmitTest {
   private WebDriver driver;
   private Map<String, Object> vars;
   JavascriptExecutor js;
@@ -37,7 +37,7 @@ public class TC042ContactEmptySubmitTest {
     driver.quit();
   }
   @Test
-  public void tC042ContactEmptySubmit() {
+  public void tC019ContactEmptySubmit() {
     driver.get("https://automationintesting.online/");
     {
       WebDriverWait wait = new WebDriverWait(driver, 10);

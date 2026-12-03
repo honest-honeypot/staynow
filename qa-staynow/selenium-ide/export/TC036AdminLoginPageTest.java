@@ -22,7 +22,7 @@ import org.openqa.selenium.Keys;
 import java.util.*;
 import java.net.MalformedURLException;
 import java.net.URL;
-public class TC002AdminLoginPageTest {
+public class TC036AdminLoginPageTest {
   private WebDriver driver;
   private Map<String, Object> vars;
   JavascriptExecutor js;
@@ -37,7 +37,7 @@ public class TC002AdminLoginPageTest {
     driver.quit();
   }
   @Test
-  public void tC002AdminLoginPage() {
+  public void tC036AdminLoginPage() {
     driver.get("https://automationintesting.online/");
     {
       WebDriverWait wait = new WebDriverWait(driver, 10);

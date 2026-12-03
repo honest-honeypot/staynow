@@ -57,6 +57,7 @@ class AvailabilityTest {
     }
 
 
+    // Падає на модулі v1: дефект BUG-02 (Issue #16) — isAvailable повертає false на стику дат
     @Test
     @DisplayName("BL-70: номер доступний, якщо попередній гість виїжджає в день нового заїзду")
     void roomIsAvailableWhenPreviousCheckOutEqualsNewCheckIn() {
@@ -73,6 +74,7 @@ class AvailabilityTest {
 
 
 
+    // Падає на модулі v1: дефект BUG-05 (Issue #19) — за рівно 7 днів утримується 50 % замість 0.00
     @ParameterizedTest(name = "BL-60: скасування за {0} днів -> плата 0.00")
     @ValueSource(ints = {7, 8, 30})
     void cancellationFeeFreeAtSevenOrMoreDays(int daysBeforeCheckIn) {
@@ -164,7 +166,24 @@ class AvailabilityTest {
     }
 
     @Test
-    @DisplayName("BL-60: від'ємна або null сума total кидає IllegalArgumentException")
+    @DisplayName("BL-70: бронювання зайнятого номера кидає IllegalStateException")
+    void bookingOccupiedRoomThrowsIllegalStateException() {
+        // Arrange
+        String room = "101";
+        availability.book(room, LocalDate.of(2026, 7, 10), LocalDate.of(2026, 7, 15));
+
+        // Assert
+        assertAll("Повторне бронювання зайнятого номера",
+                () -> assertThrows(IllegalStateException.class,
+                        () -> availability.book(room, LocalDate.of(2026, 7, 12), LocalDate.of(2026, 7, 17))),
+                () -> assertEquals(1, availability.stays().size(),
+                        "Невдале бронювання не повинно додавати запис")
+        );
+    }
+
+    // Контракт модуля (Javadoc), поза правилами SRS-1.1: сума не може бути від'ємною або null
+    @Test
+    @DisplayName("Контракт модуля: від'ємна або null сума total кидає IllegalArgumentException")
     void negativeOrNullTotalThrowsIllegalArgumentException() {
         assertAll("Некоректна сума total",
                 () -> assertThrows(IllegalArgumentException.class,

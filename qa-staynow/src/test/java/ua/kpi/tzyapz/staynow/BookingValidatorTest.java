@@ -128,8 +128,8 @@ class BookingValidatorTest {
     }
 
     @Test
-    @DisplayName("BL-20 / BL-10: повне перевантаження додає INVALID_EMAIL і INVALID_PHONE, а null-дати кидають NPE")
-    void fullValidateChecksContactsAndRejectsNullDates() {
+    @DisplayName("BL-20: перевантаження validate додає INVALID_EMAIL і INVALID_PHONE")
+    void fullValidateAddsContactErrors() {
         // Arrange
         LocalDate checkIn = TODAY.plusDays(1);
         LocalDate checkOut = TODAY.plusDays(2);
@@ -139,11 +139,23 @@ class BookingValidatorTest {
                 checkIn, checkOut, 1, 2, TODAY, "bad@", "0501234567");
 
         // Assert
-        assertAll("Контактні помилки та null-аргументи",
-                () -> assertTrue(errors.contains(BookingError.INVALID_EMAIL)),
-                () -> assertTrue(errors.contains(BookingError.INVALID_PHONE)),
-                () -> assertThrows(NullPointerException.class,
-                        () -> validator.validate(null, checkOut, 1, 2, TODAY))
+        assertAll("Коди помилок контактних даних",
+                () -> assertTrue(errors.contains(BookingError.INVALID_EMAIL),
+                        "Для email «bad@» очікується INVALID_EMAIL, отримано: " + errors),
+                () -> assertTrue(errors.contains(BookingError.INVALID_PHONE),
+                        "Для телефону без +380 очікується INVALID_PHONE, отримано: " + errors)
         );
+    }
+
+    // Контракт модуля (Javadoc), поза правилами SRS-1.1: аргументи-дати не можуть бути null
+    @Test
+    @DisplayName("Контракт модуля: null замість дати заїзду кидає NullPointerException")
+    void nullCheckInThrowsNullPointerException() {
+        // Arrange
+        LocalDate checkOut = TODAY.plusDays(2);
+
+        // Act / Assert
+        assertThrows(NullPointerException.class,
+                () -> validator.validate(null, checkOut, 1, 2, TODAY));
     }
 }

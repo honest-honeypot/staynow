@@ -103,23 +103,28 @@ BUILD FAILURE
 
 ## 5. Перелік невдалих JUnit-тестів
 
-### 5.1. PriceCalculatorTest
+### 5.1. PriceCalculatorTest — округлення вартості ночі
 
 **Тест:**
 
-`PriceCalculatorTest.fridayShouldBeWeekendNight`
+`PriceCalculatorTest.nightPriceRoundsHalfUpToKopecks`
 
-**Вимога:** BL-30  
-**Issue:** [#15 — BUG-01](https://github.com/honest-honeypot/staynow/issues/15)
+**Вимога:** BL-50  
+**Issue:** [#24 — BUG-06](https://github.com/honest-honeypot/staynow/issues/24)
 
-Очікується, що ніч із п'ятниці на суботу визначається як вихідна.
+За BL-50 вартість ночі округлюється `HALF_UP` до двох знаків. Для тарифу 100.03 у високому сезоні
+(10.06.2026, коефіцієнт 1.30) точне значення 130.0390 має округлитися до 130.04.
 
 ```text
-expected: true
-but was: false
+expected: 130.04
+but was: 130.03
 ```
 
-**Висновок:** некоректне визначення вихідної ночі.
+**Висновок:** у `nightPrice` використано `RoundingMode.DOWN` замість `HALF_UP`.
+
+**Примітка:** тест `fridayShouldBeWeekendNight`, який у попередньому запуску падав і був підставою для
+звіту BUG-01 ([#15](https://github.com/honest-honeypot/staynow/issues/15)), прибрано: модуль відповідає BL-30 SRS-1.1, а очікуване значення було взято
+з Javadoc модуля. Перевірку правила BL-30 виконує `weekendNightsAreSaturdayAndSundayNights`.
 
 ### 5.2. AvailabilityTest — доступність номера
 
@@ -294,23 +299,22 @@ Tests run: 9, Failures: 2, Errors: 0, Skipped: 0
 
 | Issue | Позначення | Вимога | Кількість пов'язаних падінь |
 |---|---|---|---:|
-| [#15](https://github.com/honest-honeypot/staynow/issues/15) | BUG-01 | BL-30 | 1 |
 | [#16](https://github.com/honest-honeypot/staynow/issues/16) | BUG-02 | BL-70 | 1 |
 | [#17](https://github.com/honest-honeypot/staynow/issues/17) | BUG-03 | BL-10 | 1 |
 | [#18](https://github.com/honest-honeypot/staynow/issues/18) | BUG-04 | BL-10 | 2 |
 | [#19](https://github.com/honest-honeypot/staynow/issues/19) | BUG-05 | BL-60 | 2 |
+| [#24](https://github.com/honest-honeypot/staynow/issues/24) | BUG-06 | BL-50 | 1 |
 | **Разом** | **5 дефектів** | | **7 падінь** |
 
-### 7.2. Додаткові Issues
+### 7.2. Зміни в реєстрі дефектів після рев'ю чернетки (03.12.2026)
 
-| Issue | Опис |
-|---|---|
-| [#20](https://github.com/honest-honeypot/staynow/issues/20) | BookingValidator дозволяє бронювання на минулі дати |
-| [#21](https://github.com/honest-honeypot/staynow/issues/21) | Некоректна націнка для шести ночей |
-| [#22](https://github.com/honest-honeypot/staynow/issues/22) | Некоректна вартість зі знижкою 10% для семи ночей |
-| [#23](https://github.com/honest-honeypot/staynow/issues/23) | Помилка штрафу при скасуванні рівно за 24 години |
-
-Ці додаткові Issues зареєстровані в репозиторії, але не є додатковими падіннями у наведеному запуску Surefire.
+- Issues #20–#23, які згадувалися в попередній версії протоколу, **видалено з трекера**: вони дублювали
+  BUG-03 … BUG-05 і не мали власних падаючих тестів. Актуальний реєстр — #16, #17, #18, #19, #24.
+- Звіт BUG-01 ([#15](https://github.com/honest-honeypot/staynow/issues/15)) **відкликано**: `isWeekendNight` відповідає BL-30 SRS-1.1 (вихідні — ночі
+  з суботи на неділю та з неділі на понеділок), а очікуване значення старого тесту було взято з Javadoc
+  модуля. Тест переписано як `weekendNightsAreSaturdayAndSundayNights`, він проходить.
+- Натомість зареєстровано BUG-06 ([#24](https://github.com/honest-honeypot/staynow/issues/24), BL-50): `nightPrice` округлює `RoundingMode.DOWN` замість
+  `HALF_UP`. Дефект фіксує новий тест `PriceCalculatorTest#nightPriceRoundsHalfUpToKopecks`.
 
 ## 8. Результати Selenium WebDriver
 
@@ -425,3 +429,35 @@ qa-staynow/target/surefire-reports/
 Selenium WebDriver успішно виконав усі 11 UI-тестів.
 
 Результати підтверджують працездатність автоматизації та наявність дефектів бізнес-логіки, які потребують виправлення й повторного тестування.
+
+## 13. Склад набору після правок за рев'ю (03.12.2026)
+
+За рев'ю чернетки до набору додано перевірки, яких вимагає матриця покриття: межі сезонів BL-40, винятки
+BL-50 і BL-70, округлення BL-50. Тест `fridayShouldBeWeekendNight` переписано за SRS-1.1.
+
+| Клас | Тест-методів | Виконань Surefire | Очікувані падіння |
+|---|---:|---:|---|
+| `AvailabilityTest` | 11 | 19 | 2 — BUG-02 (#16), BUG-05 (#19) |
+| `BookingValidatorTest` | 8 | 16 | 2 — BUG-03 (#17), BUG-04 (#18) |
+| `BoundaryValuesTest` | 3 | 9 | 2 — підтвердження BUG-04 (#18) і BUG-05 (#19) |
+| `PriceCalculatorTest` | 6 | 20 | 1 — BUG-06 (#24) |
+| `ExampleTest` (із виданого модуля) | 2 | 2 | — |
+| **Разом** | **30** (28 власних) | **66** | **7 падінь = 5 дефектів** |
+
+UI-набір не змінився за складом: 11 тест-методів, 11 виконань. У `HomeAndContactUiTest#roomsNavigationShowsOurRoomsSection`
+додано перевірку складу шапки (TC-002), у `AdminAuthUiTest#logoutEndsAdminSession` перехід після виходу
+замінено на `/admin/rooms` відповідно до кроку 3 кейсу TC-038.
+
+Команди запуску не змінилися (розділ 3). Склад набору в таблиці вище перерахований за кодом; фактичний
+вивід Surefire цього прогону фіксується нижче перед здачею інкременту.
+
+Здача асинхронна, тому протокол запуску — єдине свідчення прогону: рецензент повторює його тими самими
+командами з розділу 3 у чистій копії репозиторію.
+
+```text
+(вивід `mvn clean test` — Tests run / Failures / Errors / Skipped і перелік failed)
+```
+
+```text
+(вивід `mvn test -Dgroups=ui -DexcludedGroups=none`)
+```

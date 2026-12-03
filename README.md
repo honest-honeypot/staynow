@@ -128,6 +128,10 @@
 
 Це сума двох окремих запусків Maven.
 
+**Склад набору після правок за рев'ю (03.12.2026):** 30 тест-методів (28 власних + 2 з виданого
+`ExampleTest`) — 66 виконань Surefire, очікувано 7 падінь, що відповідають п'яти дефектам; UI-набір —
+11 тест-методів. Протокол: [qa-staynow/docs/surefire-summary.md](qa-staynow/docs/surefire-summary.md), розділ 13.
+
 **JUnit:** `BUILD FAILURE`. Сім невдалих тестових виконань підтверджують п'ять різних дефектів бізнес-логіки.
 
 **Selenium WebDriver:** `BUILD SUCCESS`. Усі 11 UI-тестів успішно пройшли.
@@ -138,24 +142,31 @@
 
 Падіння JUnit-тестів відповідають таким GitHub Issues:
 
-| Issue | Вимога | Проблема |
-|---|---|---|
-| [#15](https://github.com/honest-honeypot/staynow/issues/15) | BL-30 | Неправильне визначення вихідної ночі |
-| [#16](https://github.com/honest-honeypot/staynow/issues/16) | BL-70 | Номер недоступний у день виїзду попереднього гостя |
-| [#17](https://github.com/honest-honeypot/staynow/issues/17) | BL-10 | Бронювання рівно на 30 ночей відхиляється |
-| [#18](https://github.com/honest-honeypot/staynow/issues/18) | BL-10 | Дата заїзду в минулому не відхиляється |
-| [#19](https://github.com/honest-honeypot/staynow/issues/19) | BL-60 | За скасування рівно за 7 днів нараховується штраф |
+| Issue | Вимога | Проблема | Severity · Priority |
+|---|---|---|---|
+| [#24](https://github.com/honest-honeypot/staynow/issues/24) | BL-50 | `nightPrice` округлює `DOWN` замість `HALF_UP` | Minor · P3 |
+| [#16](https://github.com/honest-honeypot/staynow/issues/16) | BL-70 | Номер недоступний у день виїзду попереднього гостя | Major · P2 |
+| [#17](https://github.com/honest-honeypot/staynow/issues/17) | BL-10 | Бронювання рівно на 30 ночей відхиляється | Major · P2 |
+| [#18](https://github.com/honest-honeypot/staynow/issues/18) | BL-10 | Дата заїзду в минулому не відхиляється | Major · P2 |
+| [#19](https://github.com/honest-honeypot/staynow/issues/19) | BL-60 | За скасування рівно за 7 днів нараховується штраф | Major · P2 |
 
-Додатково в GitHub зареєстровано:
+Зміни в реєстрі після рев'ю чернетки (03.12.2026):
 
-- [#20](https://github.com/honest-honeypot/staynow/issues/20) — прийняття минулої дати заїзду.
-- [#21](https://github.com/honest-honeypot/staynow/issues/21) — помилка націнки для шести ночей.
-- [#22](https://github.com/honest-honeypot/staynow/issues/22) — помилка розрахунку зі знижкою 10% для семи ночей.
-- [#23](https://github.com/honest-honeypot/staynow/issues/23) — помилка штрафу при скасуванні рівно за 24 години.
-
-Ці додаткові Issues не враховані як окремі падіння в наведеному запуску JUnit.
+- Issues #20–#23 видалено з трекера: вони дублювали BUG-03 … BUG-05 і не мали власних падаючих тестів.
+- Звіт [#15](https://github.com/honest-honeypot/staynow/issues/15) (BUG-01) відкликано як не дефект: `isWeekendNight` відповідає BL-30 SRS-1.1, а очікуване значення старого тесту було взято з Javadoc модуля.
+- Натомість зареєстровано [#24](https://github.com/honest-honeypot/staynow/issues/24) (BUG-06, BL-50) — округлення `DOWN` замість `HALF_UP`, із падаючим тестом `PriceCalculatorTest#nightPriceRoundsHalfUpToKopecks`.
 
 Повний перелік: [GitHub Issues Спринту 4](https://github.com/honest-honeypot/staynow/issues?q=is%3Aissue+label%3A%22sprint%3A4%22).
+
+### Автори тестів
+
+| Учасник | Роль у спринті 4 | Тест-класи і методи |
+|---|---|---|
+| Журавський Владислав | Керівник тестування | `PriceCalculatorTest`: `highSeasonShouldHaveFactor130`, `sevenNightsShouldGetDiscount` (BL-40, BL-50) |
+| Вориняк Василь | Тест-аналітик | `BookingValidatorTest` — 8 методів (BL-10, BL-20); `PriceCalculatorTest`: `seasonFactorBoundariesFollowSrs`, `weekendNightsAreSaturdayAndSundayNights`, `nightPriceRoundsHalfUpToKopecks`, `invalidRateOrIntervalThrowsIllegalArgumentException`; `AvailabilityTest`: `bookingOccupiedRoomThrowsIllegalStateException`; матриця покриття і UI-сценарії |
+| Оніщук Максим | Інженер з тестування | `AvailabilityTest` — 7 методів політики скасування (BL-60); `AdminAuthUiTest` — 4 UI-тести; `HomeAndContactUiTest` — 7 UI-тестів; Selenium IDE, інфраструктура Maven |
+| Оліневич Богдан | Скрам-майстер / рецензент | `AvailabilityTest` — 3 методи доступності номера (BL-70); code review всіх тест-класів |
+| Валюх Артем | Аудитор-опонент | `BoundaryValuesTest` — 3 параметризовані перевірки меж (BL-10, BL-50, BL-60); протокол відтворення |
 
 ## Запуск автоматизованих тестів
 
@@ -351,12 +362,11 @@ staynow/
 
 У Спринтах 1–4 команда послідовно виконала аналіз продукту, моделювання бізнес-процесів, перевірку вимог, ручне тестування та автоматизацію перевірок бізнес-логіки й вебінтерфейсу.
 
-У Спринті 4 реалізовано 47 виконань JUnit-тестів і 11 виконань Selenium WebDriver-тестів.
+У Спринті 4 реалізовано 30 юніт-тестів (66 виконань Surefire після правок за рев'ю) і 11 UI-тестів
+Selenium WebDriver.
 
-Сім падінь JUnit підтверджують п'ять різних дефектів бізнес-логіки. Усі 11 UI-тестів пройшли успішно.
+Сім падінь JUnit підтверджують п'ять різних дефектів бізнес-логіки (#16, #17, #18, #19, #24). Усі 11
+UI-тестів пройшли успішно.
 
-Наступні кроки — виправлення зареєстрованих дефектів, повторне тестування та перевірка відтворюваності результатів у чистому середовищі.
-
-У четвертому спринті автоматизовані перевірки виявили п'ять падінь JUnit-тестів, пов'язаних із дефектами бізнес-логіки. Водночас усі 11 Selenium WebDriver-тестів успішно пройшли.
-
-Наступні кроки — виправлення підтверджених дефектів, повторне тестування та перевірка відтворюваності результатів у чистому середовищі.
+Наступні кроки — виправлення зареєстрованих дефектів розробником, повторний прогін тих самих тестів на
+версії v2 і перевірка відтворюваності результатів у чистому середовищі (спринт 5).

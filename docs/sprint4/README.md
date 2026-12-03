@@ -183,6 +183,17 @@ BUILD SUCCESS
 
 Усі 11 UI-тестів успішно пройшли.
 
+## 7а. Норматив і фактичний результат
+
+| Норматив (команда з 5 осіб, §6 методички) | План | Факт |
+|---|---|---|
+| Юніт-тестів JUnit 5 (параметризований метод = один тест) | ≥20 | **28** власних тест-методів (30 разом із виданим `ExampleTest`) |
+| UI-сценаріїв Selenium WebDriver | ≥8 | **11** |
+| Дефектів модуля зі звітом і падаючим тестом | ≥5 | **5** — Issues #16, #17, #18, #19, #24 |
+| Юніт-тестів на кожного учасника | ≥3 | **3 … 7** (див. «Автори тестів» у кореневому README) |
+| Сценаріїв, записаних у Selenium IDE | 1–2 | **2** — TC-036 і TC-019 |
+| Рівнів severity серед звітів | — | Major (4), Minor (1) |
+
 ## 8. Загальна статистика
 
 | Набір | Усього | Passed | Failures | Errors | Skipped |
@@ -193,17 +204,22 @@ BUILD SUCCESS
 
 Зведена статистика є сумою двох окремих запусків Maven, а не результатом одного спільного запуску.
 
+**Склад набору після правок за рев'ю чернетки (03.12.2026):** додано межі сезонів BL-40, винятки BL-50
+і BL-70, тест округлення BL-50; тест правила BL-30 переписано за SRS-1.1. Набір — 30 тест-методів і
+66 виконань Surefire, очікувано 7 падінь (5 дефектів); UI-набір без змін — 11 тест-методів. Розкладка за
+класами — у [surefire-summary.md](../../qa-staynow/docs/surefire-summary.md), розділ 13.
+
 ## 9. Виявлені дефекти
 
 ### 9.1. Падіння JUnit-тестів
 
-| Issue | Вимога | Тест | Опис |
-|---|---|---|---|
-| [#15](https://github.com/honest-honeypot/staynow/issues/15) | BL-30 | `PriceCalculatorTest.fridayShouldBeWeekendNight` | П'ятнична ніч не визначається як вихідна |
-| [#16](https://github.com/honest-honeypot/staynow/issues/16) | BL-70 | `AvailabilityTest.roomIsAvailableWhenPreviousCheckOutEqualsNewCheckIn` | Номер вважається недоступним у день зміни гостей |
-| [#17](https://github.com/honest-honeypot/staynow/issues/17) | BL-10 | `BookingValidatorTest.nightsBoundariesValidation` | Бронювання рівно на 30 ночей відхиляється |
-| [#18](https://github.com/honest-honeypot/staynow/issues/18) | BL-10 | `BookingValidatorTest.checkInInPastWithFutureCheckOutReturnsError` | Минула дата заїзду приймається |
-| [#19](https://github.com/honest-honeypot/staynow/issues/19) | BL-60 | `AvailabilityTest.cancellationFeeFreeAtSevenOrMoreDays` | За скасування рівно за 7 днів утримується штраф |
+| Issue | Вимога | Тест | Опис | Severity · Priority |
+|---|---|---|---|---|
+| [#24](https://github.com/honest-honeypot/staynow/issues/24) | BL-50 | `PriceCalculatorTest.nightPriceRoundsHalfUpToKopecks` | `nightPrice` округлює `DOWN` замість `HALF_UP` | Minor · P3 |
+| [#16](https://github.com/honest-honeypot/staynow/issues/16) | BL-70 | `AvailabilityTest.roomIsAvailableWhenPreviousCheckOutEqualsNewCheckIn` | Номер вважається недоступним у день зміни гостей | Major · P2 |
+| [#17](https://github.com/honest-honeypot/staynow/issues/17) | BL-10 | `BookingValidatorTest.nightsBoundariesValidation` | Бронювання рівно на 30 ночей відхиляється | Major · P2 |
+| [#18](https://github.com/honest-honeypot/staynow/issues/18) | BL-10 | `BookingValidatorTest.checkInInPastWithFutureCheckOutReturnsError` | Минула дата заїзду приймається | Major · P2 |
+| [#19](https://github.com/honest-honeypot/staynow/issues/19) | BL-60 | `AvailabilityTest.cancellationFeeFreeAtSevenOrMoreDays` | За скасування рівно за 7 днів утримується штраф | Major · P2 |
 
 ### 9.2. Додаткові падіння BoundaryValuesTest
 
@@ -227,18 +243,15 @@ BUILD SUCCESS
 
 Отже, сім невдалих тестових виконань не означають сім різних дефектів.
 
-### 9.3. Додаткові Issues
+### 9.3. Зміни в реєстрі дефектів після рев'ю чернетки (03.12.2026)
 
-У репозиторії також зареєстровано:
-
-| Issue | Опис |
-|---|---|
-| [#20](https://github.com/honest-honeypot/staynow/issues/20) | BookingValidator дозволяє бронювання на минулі дати |
-| [#21](https://github.com/honest-honeypot/staynow/issues/21) | Некоректна націнка для шести ночей |
-| [#22](https://github.com/honest-honeypot/staynow/issues/22) | Некоректний розрахунок зі знижкою 10% для семи ночей |
-| [#23](https://github.com/honest-honeypot/staynow/issues/23) | Помилка штрафу за скасування рівно за 24 години |
-
-Ці Issues не додаються до семи падінь поточного запуску JUnit.
+- Issues #20–#23 **видалено з трекера**: вони дублювали BUG-03 … BUG-05 і не мали власних падаючих тестів.
+  Актуальний реєстр дефектів модуля — #16, #17, #18, #19, #24.
+- Звіт BUG-01 ([#15](https://github.com/honest-honeypot/staynow/issues/15)) **відкликано як не дефект**: метод `isWeekendNight` відповідає BL-30 SRS-1.1
+  (вихідні — ночі з суботи на неділю та з неділі на понеділок), а очікуване значення старого тесту було взято
+  з Javadoc модуля. Тест переписано (`weekendNightsAreSaturdayAndSundayNights`) і він проходить.
+- Натомість зареєстровано BUG-06 ([#24](https://github.com/honest-honeypot/staynow/issues/24), BL-50): `nightPrice` округлює `RoundingMode.DOWN` замість
+  `HALF_UP`. Приклад: 100.03 × 1.30 = 130.0390 → модуль повертає 130.03, за SRS очікується 130.04.
 
 ## 10. Налаштування GitHub Codespaces
 
@@ -300,7 +313,8 @@ sudo apt-get install -y \
 | Артефакт | Посилання |
 |---|---|
 | План тестування | [test-plan.md](test-plan.md) |
-| Протокол рецензування | [review.md](review.md) |
+| Протокол відтворення аудитора-опонента | [review.md](review.md) |
+| Протокол code review тест-класів | [code-review.md](code-review.md) |
 | Ретроспектива | [retro.md](retro.md) |
 | Матриця покриття | [coverage-matrix.md](../../qa-staynow/docs/coverage-matrix.md) |
 | Підсумок Maven Surefire | [surefire-summary.md](../../qa-staynow/docs/surefire-summary.md) |
@@ -314,9 +328,10 @@ sudo apt-get install -y \
 
 У Спринті 4 команда реалізувала автоматизоване тестування бізнес-логіки StayNow та вебінтерфейсу демонстраційного застосунку.
 
-За результатами JUnit-тестування виконано 47 тестових випадків: 40 пройшли, 7 завершилися падіннями.
+За результатами JUnit-тестування Run 1 виконано 47 тестових випадків: 40 пройшли, 7 завершилися
+падіннями. Після правок за рев'ю набір складає 66 виконань, очікувано з тими самими 7 падіннями.
 
-Сім падінь відповідають п'яти різним дефектам, зареєстрованим у GitHub Issues #15–#19.
+Сім падінь відповідають п'яти різним дефектам, зареєстрованим у GitHub Issues #16, #17, #18, #19 і #24.
 
 За результатами Selenium WebDriver-тестування успішно пройшли всі 11 UI-тестів.
 

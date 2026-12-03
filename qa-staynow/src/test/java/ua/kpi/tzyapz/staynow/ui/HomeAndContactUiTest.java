@@ -52,7 +52,7 @@ class HomeAndContactUiTest {
     }
 
     @Test
-    @DisplayName("TC-002 (GUI-10): посилання «Rooms» у шапці веде до секції «Our Rooms»")
+    @DisplayName("TC-002 (GUI-10): шапка містить назву готелю і шість посилань, «Rooms» веде до секції номерів")
     void roomsNavigationShowsOurRoomsSection() {
         WebElement roomsLink = wait.until(
                 ExpectedConditions.elementToBeClickable(By.cssSelector("a.nav-link[href*='#rooms']")));
@@ -60,14 +60,24 @@ class HomeAndContactUiTest {
 
         WebElement roomsHeading = wait.until(
                 ExpectedConditions.visibilityOfElementLocated(By.xpath("//h2[normalize-space()='Our Rooms']")));
-        assertAll("Секція Our Rooms",
+        WebElement brand = driver.findElement(By.cssSelector("a.navbar-brand"));
+        List<String> menu = driver.findElements(By.cssSelector("a.nav-link")).stream()
+                .map(link -> link.getText().trim())
+                .filter(text -> !text.isEmpty())
+                .toList();
+        assertAll("Шапка і секція Our Rooms (TC-002, крок 2 і навігація)",
+                () -> assertEquals("Shady Meadows B&B", brand.getText().trim(),
+                        "Ліворуч у шапці має бути назва готелю"),
+                () -> assertEquals(
+                        List.of("Rooms", "Booking", "Amenities", "Location", "Contact", "Admin"), menu,
+                        "Праворуч у шапці має бути шість посилань меню за GUI-10"),
                 () -> assertTrue(roomsHeading.isDisplayed()),
                 () -> assertTrue(driver.getCurrentUrl().contains("#rooms"))
         );
     }
 
     @Test
-    @DisplayName("TC-002 (GUI-10): посилання «Admin» у шапці відкриває сторінку входу /admin")
+    @DisplayName("TC-036 (GUI-70, крок 1): посилання «Admin» у шапці відкриває сторінку входу /admin")
     void adminLinkOpensLoginPage() {
         WebElement adminLink = wait.until(
                 ExpectedConditions.elementToBeClickable(By.cssSelector("a.nav-link[href='/admin']")));
@@ -102,7 +112,7 @@ class HomeAndContactUiTest {
     }
 
     @Test
-    @DisplayName("TC-004 (F-20): кнопка «Book now» відкриває сторінку номера з параметрами checkin і checkout")
+    @DisplayName("TC-012 (F-50, кроки 1–3): «Book now» відкриває сторінку номера з параметрами checkin і checkout")
     void bookNowTransfersDatesToReservationUrl() {
         WebElement firstBookNow = wait.until(
                 ExpectedConditions.visibilityOfElementLocated(By.cssSelector("a[href*='/reservation/']")));
@@ -119,7 +129,7 @@ class HomeAndContactUiTest {
     }
 
     @Test
-    @DisplayName("TC-018 (F-70, GUI-85): контактна форма містить 5 обов'язкових полів і кнопку «Submit»")
+    @DisplayName("TC-018 (F-70, GUI-85, крок 2): контактна форма містить 5 обов'язкових полів і кнопку «Submit»")
     void contactFormContainsAllRequiredFieldsAndSubmit() {
         WebElement name = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("name")));
         WebElement email = driver.findElement(By.id("email"));

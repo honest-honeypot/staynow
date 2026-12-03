@@ -33,6 +33,7 @@ class BoundaryValuesTest {
         availability = new Availability();
     }
 
+    // Падає на модулі v1 (зсув -1): дефект BUG-04 (Issue #18) — минула дата заїзду приймається
     @ParameterizedTest(name = "BL-10: зсув дати заїзду={0} днів, допустимо={1}")
     @CsvSource({
             "-1, false",
@@ -73,6 +74,7 @@ class BoundaryValuesTest {
                 "Розрахунок вартості для " + nights + " ночей не відповідає BL-50");
     }
 
+    // Падає на модулі v1 (7 днів): дефект BUG-05 (Issue #19) — утримується 50 % замість 0.00
     @ParameterizedTest(name = "BL-60: скасування за {0} днів до заїзду -> штраф {1}")
     @CsvSource({
             "2, 1000.00",
